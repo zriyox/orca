@@ -15,6 +15,7 @@ import { compareAgainstUpstreamMatchesSearch } from './CompareAgainstUpstreamSet
 import { matchesSettingsSearch } from '../search/settings-search'
 import { GitPane } from './GitPane'
 import {
+  getBranchNameAiSearchEntry,
   getJiraIssueKeyCasingSearchEntry,
   getKeepLocalMainUpToDateSearchEntry,
   getSourceControlGroupOrderSearchEntry
@@ -36,6 +37,18 @@ vi.mock('./SourceControlAiActionRecipeDefaults', () => ({
 vi.mock('../repository/hooks/RepositoryHooksYamlStatus', () => ({
   RepositoryHooksYamlStatus: () => <div data-testid="yaml-status" />
 }))
+
+const branchNameAiApi = vi.hoisted(() => ({
+  getStatus: vi.fn(async () => ({
+    configured: false,
+    baseUrl: '',
+    model: '',
+    apiKeyConfigured: false,
+    apiKeyProtection: null
+  }))
+}))
+
+let originalApiDescriptor: PropertyDescriptor | undefined
 
 const noopUpdateSettings = vi.fn()
 const noopWriteSourceControlAi = vi.fn(async () => {})
@@ -84,6 +97,13 @@ function renderHookCommandSource(searchQuery: string) {
 
 describe('settings search section gates', () => {
   beforeAll(async () => {
+    originalApiDescriptor = Object.getOwnPropertyDescriptor(window, 'api')
+    const existingApi = originalApiDescriptor?.value as Record<string, unknown> | undefined
+    Object.defineProperty(window, 'api', {
+      configurable: true,
+      writable: true,
+      value: { ...existingApi, branchNameAi: branchNameAiApi }
+    })
     await setLanguage('en')
   })
 
@@ -95,6 +115,11 @@ describe('settings search section gates', () => {
 
   afterAll(async () => {
     await setLanguage('en')
+    if (originalApiDescriptor) {
+      Object.defineProperty(window, 'api', originalApiDescriptor)
+    } else {
+      delete (window as unknown as { api?: unknown }).api
+    }
   })
 
   describe('CommitMessageAiPane', () => {
@@ -214,6 +239,40 @@ describe('settings search section gates', () => {
       expect(compareAgainstUpstreamMatchesSearch('compare base')).toBe(true)
       expect(compareAgainstUpstreamMatchesSearch('zzzz-no-match-999')).toBe(false)
     })
+
+    it.each(['en', 'zh-Hant'] as const)(
+      'matches AI branch name aliases and renders the row in %s UI',
+      async (locale) => {
+        await setLanguage(locale)
+        const entry = getBranchNameAiSearchEntry()
+        for (const query of [
+          'branch name',
+          'openai',
+          'base URL',
+          'model',
+          'API key',
+          'slug',
+          'generate',
+          'branch naming'
+        ]) {
+          expect(matchesSettingsSearch(query, entry), `query="${query}"`).toBe(true)
+        }
+
+        const { container } = renderWithI18n(
+          <GitPane
+            settings={createSettings()}
+            updateSettings={noopUpdateSettings}
+            writeSourceControlAiSettings={noopWriteSourceControlAi}
+            displayedGitUsername="dev"
+            hostScope={LOCAL_SETTINGS_HOST_SCOPE}
+            settingsSearchQuery="base URL"
+          />
+        )
+        expect(
+          container.querySelector(`[data-settings-search-title="${entry.title}"]`)
+        ).not.toBeNull()
+      }
+    )
   })
 
   describe('GitProviderApiBudgetPane', () => {

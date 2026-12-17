@@ -105,6 +105,7 @@ import { e2eApi } from './api/diagnostics/e2e-bridge'
 import { mobileApi } from './api/mobile/mobile-bridge'
 import { agentStatusApi } from './api/agent-status/agent-status-bridge'
 import { speechApi } from './api/speech/speech-bridge'
+import { branchNameAiApi } from './api/branch-name-ai/branch-name-ai-bridge'
 
 installBrowserFindListener()
 
@@ -226,7 +227,8 @@ const api = {
   e2e: e2eApi,
   mobile: mobileApi,
   agentStatus: agentStatusApi,
-  speech: speechApi
+  speech: speechApi,
+  branchNameAi: branchNameAiApi
 } satisfies PreloadApi
 
 if (process.contextIsolated) {

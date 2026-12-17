@@ -1,5 +1,6 @@
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
+import type { BranchPrefixSettings } from '../../../shared/git/branches/branch-prefix'
 
 const DIAGNOSTICS_CHANNELS = [
   'diagnostics:getStatus',
@@ -49,13 +50,23 @@ const DEEPSEEK_CREDENTIALS_CHANNELS = [
   'deepseekCredentials:clearApiKey'
 ] as const
 
+const BRANCH_NAME_AI_CHANNELS = [
+  'branchNameAi:getStatus',
+  'branchNameAi:saveConfig',
+  'branchNameAi:clearConfig',
+  'branchNameAi:generate'
+] as const
+
 const GROK_ACCOUNT_CHANNELS = ['grokAccounts:getStatus'] as const
 
 const CURSOR_ACCOUNT_CHANNELS = ['cursorAccounts:getStatus'] as const
 
 const COPILOT_ACCOUNT_CHANNELS = ['copilotAccounts:getStatus'] as const
 
-export function registerLazyAccountAndDiagnosticIpcHandlers(rateLimits: RateLimitService): void {
+export function registerLazyAccountAndDiagnosticIpcHandlers(
+  rateLimits: RateLimitService,
+  getSettings: () => BranchPrefixSettings
+): void {
   registerLazyIpcHandleGroup(DIAGNOSTICS_CHANNELS, async (ipc) => {
     const { registerDiagnosticsHandlers } = await import('../diagnostics')
     registerDiagnosticsHandlers(ipc)
@@ -97,6 +108,12 @@ export function registerLazyAccountAndDiagnosticIpcHandlers(rateLimits: RateLimi
   registerLazyIpcHandleGroup(DEEPSEEK_CREDENTIALS_CHANNELS, async (ipc) => {
     const { registerDeepSeekCredentialsHandlers } = await import('../accounts/deepseek-credentials')
     registerDeepSeekCredentialsHandlers(rateLimits, ipc)
+  })
+
+  registerLazyIpcHandleGroup(BRANCH_NAME_AI_CHANNELS, async (ipc) => {
+    const { registerBranchNameAiHandlers } =
+      await import('../branch-name-ai/branch-name-ai-handlers')
+    registerBranchNameAiHandlers(getSettings, ipc)
   })
 
   registerLazyIpcHandleGroup(GROK_ACCOUNT_CHANNELS, async (ipc) => {

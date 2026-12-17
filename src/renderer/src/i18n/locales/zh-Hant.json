@@ -1091,6 +1091,46 @@
     "refreshingDetails": "正在重新整理檢查詳情…"
   },
   "settings": {
+    "branchNameAi": {
+      "title": "AI 分支名稱",
+      "description": "用任務描述和 OpenAI 相容介面產生分支名稱。只儲存在這台電腦，用於本機儲存庫。",
+      "configured": "已設定",
+      "setUp": "設定",
+      "edit": "編輯",
+      "remove": "移除",
+      "removeLabel": "移除 AI 分支名稱設定",
+      "credentialName": "AI 分支名稱 API 金鑰",
+      "unreadable": "這裡無法讀取已儲存的金鑰。可以重新設定覆蓋，或直接移除。",
+      "sealedElsewhere": "已儲存的金鑰由這台電腦上的另一個 Orca 應用程式儲存，這裡無法讀取。請在原應用程式裡修改，或在這裡移除。",
+      "invalidConfig": "已儲存的 AI 分支名稱設定無效，請重新設定。",
+      "clearFailed": "清除 AI 分支名稱設定失敗",
+      "loadFailed": "讀取 AI 分支名稱設定失敗",
+      "retry": "重試",
+      "search": {
+        "branchName": "分支名稱",
+        "ai": "AI",
+        "openai": "OpenAI",
+        "baseUrl": "介面位址",
+        "model": "模型",
+        "apiKey": "API 金鑰",
+        "slug": "slug",
+        "generate": "產生"
+      },
+      "dialog": {
+        "description": "填寫 OpenAI 相容的 Chat Completions 介面。金鑰只會傳送到這個位址。",
+        "baseUrl": "介面位址",
+        "baseUrlPlaceholder": "http://127.0.0.1:3425/v1",
+        "model": "模型",
+        "modelPlaceholder": "模型名稱",
+        "apiKey": "API 金鑰",
+        "keySaved": "保留已儲存的金鑰",
+        "keyForEndpoint": "請填寫這個介面位址對應的 API 金鑰。",
+        "keyPlaceholder": "sk-...",
+        "storageNote": "儲存在 ~/.orca。系統鑰匙圈可用時會加密儲存金鑰。",
+        "save": "儲存",
+        "saveFailed": "儲存 AI 分支名稱設定失敗"
+      }
+    },
     "pages": {
       "groups": {
         "agents": "代理程式",
@@ -3615,7 +3655,9 @@
       "preloadApi": {
         "attachFileAgain": "請重新附加檔案。",
         "attachmentOverLimit": "「{{fileName}}」超過 {{maxMb}} MB 的聊天附件大小上限",
-        "cliManagedOnServer": "CLI 註冊由 Orca 伺服器管理，而非在網頁瀏覽器中進行。"
+        "cliManagedOnServer": "CLI 註冊由 Orca 伺服器管理，而非在網頁瀏覽器中進行。",
+        "branchNameAiDesktopOnly": "AI 分支名稱設定只能在執行 Orca 的那臺電腦的桌面端中修改。",
+        "branchNameAiGenerateDesktopOnly": "AI 分支名稱產生只能在執行 Orca 的那臺電腦的桌面端中使用。"
       }
     },
     "store": {

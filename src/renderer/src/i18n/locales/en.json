@@ -1105,6 +1105,46 @@
     "refreshingDetails": "Refreshing check details…"
   },
   "settings": {
+    "branchNameAi": {
+      "title": "AI branch names",
+      "description": "Generate a branch name from a task description with an OpenAI-compatible API. Saved on this computer for local repositories.",
+      "configured": "Configured",
+      "setUp": "Set up",
+      "edit": "Edit",
+      "remove": "Remove",
+      "removeLabel": "Remove AI branch name settings",
+      "credentialName": "AI branch name API key",
+      "unreadable": "A saved key cannot be read here. Set it up again to replace it, or remove it.",
+      "sealedElsewhere": "The saved key belongs to another Orca app on this computer and cannot be read here. Change it in that app, or remove it here.",
+      "invalidConfig": "Saved AI branch name settings are invalid. Set them up again.",
+      "clearFailed": "Could not clear AI branch name settings",
+      "loadFailed": "Could not load AI branch name settings",
+      "retry": "Try again",
+      "search": {
+        "branchName": "branch name",
+        "ai": "AI",
+        "openai": "OpenAI",
+        "baseUrl": "base URL",
+        "model": "model",
+        "apiKey": "API key",
+        "slug": "slug",
+        "generate": "generate"
+      },
+      "dialog": {
+        "description": "Enter an OpenAI-compatible Chat Completions provider. The key is sent only to this endpoint.",
+        "baseUrl": "Base URL",
+        "baseUrlPlaceholder": "http://127.0.0.1:3425/v1",
+        "model": "Model",
+        "modelPlaceholder": "Model name",
+        "apiKey": "API key",
+        "keySaved": "Saved key kept",
+        "keyForEndpoint": "Enter the API key for this endpoint.",
+        "keyPlaceholder": "sk-...",
+        "storageNote": "Stored in ~/.orca. The key is encrypted when the OS keyring is available.",
+        "save": "Save",
+        "saveFailed": "Could not save AI branch name settings"
+      }
+    },
     "chat": {
       "permissionsAgentsLink": "Settings → Agents",
       "permissionsTitle": "Permissions for new chats",
@@ -3629,7 +3669,9 @@
       "preloadApi": {
         "attachFileAgain": "Attach the file again.",
         "attachmentOverLimit": "'{{fileName}}' is over the {{maxMb}} MB chat attachment limit",
-        "cliManagedOnServer": "CLI registration is managed on the Orca server, not in the web browser."
+        "cliManagedOnServer": "CLI registration is managed on the Orca server, not in the web browser.",
+        "branchNameAiDesktopOnly": "AI branch name settings are available only in the desktop app on the computer running Orca.",
+        "branchNameAiGenerateDesktopOnly": "AI branch name generation is available only in the desktop app on the computer running Orca."
       }
     },
     "store": {

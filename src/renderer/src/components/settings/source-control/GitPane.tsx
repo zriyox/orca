@@ -7,6 +7,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { BranchPrefixSetting } from './BranchPrefixSetting'
+import { BranchNameAiSetting } from './BranchNameAiSetting'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { matchesSettingsSearch } from '../search/settings-search'
@@ -19,6 +20,7 @@ import {
 import { getAutoRenameBranchSearchEntries } from './auto-rename-branch-search'
 import {
   getBranchPrefixSearchEntry,
+  getBranchNameAiSearchEntry,
   getJiraIssueKeyCasingSearchEntry,
   getKeepLocalMainUpToDateSearchEntry,
   getSourceControlGroupOrderSearchEntry
@@ -129,6 +131,9 @@ export function GitPane({
         updateSettings={updateSettings}
         displayedGitUsername={displayedGitUsername}
       />
+    ) : null,
+    matchesSettingsSearch(searchQuery, getBranchNameAiSearchEntry()) ? (
+      <BranchNameAiSetting key="branch-name-ai" />
     ) : null,
     matchesSettingsSearch(searchQuery, getJiraIssueKeyCasingSearchEntry()) ? (
       <JiraIssueKeyCasingSetting

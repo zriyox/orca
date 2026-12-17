@@ -17,6 +17,25 @@ export const getBranchPrefixSearchEntry = createLocalizedCatalog((): SettingsSea
   ]
 }))
 
+export const getBranchNameAiSearchEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
+  title: translate('settings.branchNameAi.title', 'AI branch names'),
+  description: translate(
+    'settings.branchNameAi.description',
+    'Generate a branch name from a task description with an OpenAI-compatible API. Saved on this computer for local repositories.'
+  ),
+  keywords: [
+    ...translateSearchKeyword('settings.branchNameAi.search.branchName', 'branch name'),
+    ...translateSearchKeyword('settings.branchNameAi.search.ai', 'AI'),
+    ...translateSearchKeyword('settings.branchNameAi.search.openai', 'OpenAI'),
+    ...translateSearchKeyword('settings.branchNameAi.search.baseUrl', 'base URL'),
+    ...translateSearchKeyword('settings.branchNameAi.search.model', 'model'),
+    ...translateSearchKeyword('settings.branchNameAi.search.apiKey', 'API key'),
+    ...translateSearchKeyword('settings.branchNameAi.search.slug', 'slug'),
+    ...translateSearchKeyword('settings.branchNameAi.search.generate', 'generate'),
+    ...translateSearchKeyword('auto.components.settings.git.search.f83c8937c4', 'branch naming')
+  ]
+}))
+
 export const getJiraIssueKeyCasingSearchEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
   title: translate('auto.components.settings.git.search.f760fc929e', 'Jira issue key case'),
   description: translate(
@@ -134,6 +153,7 @@ export const getDefaultCompareBaseSearchEntry = createLocalizedCatalog((): Setti
 
 export const getGitPaneSearchEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
   getBranchPrefixSearchEntry(),
+  getBranchNameAiSearchEntry(),
   getJiraIssueKeyCasingSearchEntry(),
   getKeepLocalMainUpToDateSearchEntry(),
   getSourceControlGroupOrderSearchEntry(),
