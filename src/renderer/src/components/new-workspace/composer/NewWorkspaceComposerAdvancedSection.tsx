@@ -20,6 +20,7 @@ import {
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import type { SparsePresetDraftState } from '@/components/sparse/SparseCheckoutPresetSelect'
+import { BranchNameAiGenerateButton } from '../branch-selection/BranchNameAiGenerateButton'
 import type { NewWorkspaceComposerCardProps } from './new-workspace-composer-card-props'
 
 const LazySparseCheckoutPresetSelect = lazyWithRetry(
@@ -49,6 +50,8 @@ type NewWorkspaceComposerAdvancedSectionProps = Pick<
   | 'smartNameSelection'
   | 'name'
   | 'onNameValueChange'
+  | 'selectedRepo'
+  | 'selectedRepoPath'
   | 'selectedRepoIsGit'
   | 'branchesEnabled'
   | 'canReuseSelectedBranch'
@@ -93,6 +96,8 @@ export function NewWorkspaceComposerAdvancedSection({
   smartNameSelection,
   name,
   onNameValueChange,
+  selectedRepo,
+  selectedRepoPath,
   selectedRepoIsGit,
   branchesEnabled = true,
   canReuseSelectedBranch,
@@ -236,7 +241,7 @@ export function NewWorkspaceComposerAdvancedSection({
                 <label htmlFor={branchNameInputId} className={PROPERTY_KEY_CLASS}>
                   {t('auto.components.NewWorkspaceComposerCard.branch', 'Branch')}
                 </label>
-                <div className="flex min-w-0 items-center">
+                <div className="flex min-w-0 items-center gap-1.5">
                   <input
                     id={branchNameInputId}
                     type="text"
@@ -244,6 +249,13 @@ export function NewWorkspaceComposerAdvancedSection({
                     onChange={(event) => onBranchNameOverrideChange(event.target.value)}
                     placeholder={t('auto.components.NewWorkspaceComposerCard.branchAuto', 'Auto')}
                     className={PROPERTY_INPUT_CLASS}
+                  />
+                  <BranchNameAiGenerateButton
+                    description={name}
+                    repoPath={selectedRepoPath}
+                    repo={selectedRepo}
+                    currentBranchName={branchNameOverride}
+                    onGenerated={onBranchNameOverrideChange}
                   />
                 </div>
               </div>

@@ -28704,7 +28704,9 @@
       "new": "新分支",
       "newHint": "建立新的本機分支",
       "newName": "新分支名稱",
-      "automaticName": "自動命名"
+      "automaticName": "自動命名",
+      "generateWithAi": "產生",
+      "aiGenerateFailed": "無法產生分支名稱"
     },
     "links": {
       "foreignReview": "此審查屬於另一個存放庫。請新增來自此工作區存放庫的審查。",

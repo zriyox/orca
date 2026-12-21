@@ -5,8 +5,12 @@ import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { BranchNameAiGenerateButton, type BranchNameAiRepo } from './BranchNameAiGenerateButton'
 
 type Props = {
+  description: string
+  repoPath?: string | null
+  repo?: BranchNameAiRepo | null
   existingBranchName?: string | null
   reuseSelectedBranch: boolean
   onReuseSelectedBranchChange: (next: boolean) => void
@@ -17,6 +21,9 @@ type Props = {
 }
 
 export function ComposerBranchChoice({
+  description,
+  repoPath,
+  repo,
   existingBranchName,
   reuseSelectedBranch,
   onReuseSelectedBranchChange,
@@ -124,18 +131,29 @@ export function ComposerBranchChoice({
               <label htmlFor={`${id}-name`} className="text-xs font-medium">
                 {t('workspace.branchChoice.newName', 'New branch name')}
               </label>
-              <Input
-                id={`${id}-name`}
-                ref={branchNameInputRef}
-                variant="code"
-                surface="background"
-                autoFocus
-                value={branchNameOverride ?? ''}
-                onChange={(event) => onBranchNameOverrideChange(event.target.value)}
-                placeholder={t('workspace.branchChoice.automaticName', 'Automatic name')}
-                autoCapitalize="none"
-                spellCheck={false}
-              />
+              <div className="flex min-w-0 items-center gap-1.5">
+                <Input
+                  id={`${id}-name`}
+                  ref={branchNameInputRef}
+                  variant="code"
+                  surface="background"
+                  autoFocus
+                  value={branchNameOverride ?? ''}
+                  onChange={(event) => onBranchNameOverrideChange(event.target.value)}
+                  placeholder={t('workspace.branchChoice.automaticName', 'Automatic name')}
+                  autoCapitalize="none"
+                  spellCheck={false}
+                />
+                <BranchNameAiGenerateButton
+                  description={description}
+                  repoPath={repoPath}
+                  repo={repo}
+                  currentBranchName={branchNameOverride}
+                  disabled={disabled}
+                  size="sm"
+                  onGenerated={onBranchNameOverrideChange}
+                />
+              </div>
             </div>
           ) : null}
         </div>

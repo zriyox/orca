@@ -13,6 +13,7 @@ type NewWorkspaceComposerNameSectionProps = Pick<
   | 'nameInputRef'
   | 'eligibleRepos'
   | 'selectedRepo'
+  | 'selectedRepoPath'
   | 'repoId'
   | 'onRepoChange'
   | 'name'
@@ -55,6 +56,7 @@ export function NewWorkspaceComposerNameSection({
   nameInputRef,
   eligibleRepos,
   selectedRepo,
+  selectedRepoPath,
   repoId,
   onRepoChange,
   name,
@@ -175,6 +177,9 @@ export function NewWorkspaceComposerNameSection({
         <div className="min-h-0">
           <div className="pt-3">
             <ComposerBranchChoice
+              description={name}
+              repoPath={selectedRepoPath}
+              repo={selectedRepo}
               existingBranchName={reuseEligibleBranch ?? smartNameSelection?.label}
               reuseSelectedBranch={reuseSelectedBranch}
               onReuseSelectedBranchChange={onReuseSelectedBranchChange}

@@ -28745,7 +28745,9 @@
       "new": "New branch",
       "newHint": "Create a new local branch",
       "newName": "New branch name",
-      "automaticName": "Automatic name"
+      "automaticName": "Automatic name",
+      "generateWithAi": "Generate",
+      "aiGenerateFailed": "Could not generate a branch name"
     },
     "links": {
       "foreignReview": "This review belongs to another repository. Add reviews from this workspace’s repository.",
