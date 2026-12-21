@@ -13,6 +13,16 @@ import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { BranchNameAiConfigDialog } from './BranchNameAiConfigDialog'
 import { getBranchNameAiSearchEntry } from './git-search'
 
+async function clearBranchNameAiConfig(): Promise<
+  { ok: true; status: BranchNameAiStatus } | { ok: false; error: unknown }
+> {
+  try {
+    return { ok: true, status: await window.api.branchNameAi.clearConfig() }
+  } catch (error) {
+    return { ok: false, error }
+  }
+}
+
 export function BranchNameAiSetting(): React.JSX.Element {
   const t = useTranslate()
   const webClient = isWebClientLocation()
@@ -66,15 +76,15 @@ export function BranchNameAiSetting(): React.JSX.Element {
       return
     }
     setPending(true)
-    try {
-      setStatus(await window.api.branchNameAi.clearConfig())
-    } catch (err) {
+    const result = await clearBranchNameAiConfig()
+    setPending(false)
+    if (result.ok) {
+      setStatus(result.status)
+    } else {
       toast.error(
-        readIpcErrorMessage(err) ??
+        readIpcErrorMessage(result.error) ??
           t('settings.branchNameAi.clearFailed', 'Could not clear AI branch name settings')
       )
-    } finally {
-      setPending(false)
     }
   }
 

@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Loader2, Lock } from 'lucide-react'
 import { toast } from 'sonner'
-import type { BranchNameAiStatus } from '../../../../../shared/branch-name-ai/branch-name-ai-types'
+import type {
+  BranchNameAiConfigInput,
+  BranchNameAiStatus
+} from '../../../../../shared/branch-name-ai/branch-name-ai-types'
 import { isSameBranchNameAiEndpoint } from '../../../../../shared/branch-name-ai/branch-name-ai-endpoint'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
@@ -22,6 +25,16 @@ type BranchNameAiConfigDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSaved: (status: BranchNameAiStatus) => void
+}
+
+async function saveBranchNameAiConfig(
+  input: BranchNameAiConfigInput
+): Promise<{ ok: true; status: BranchNameAiStatus } | { ok: false; error: unknown }> {
+  try {
+    return { ok: true, status: await window.api.branchNameAi.saveConfig(input) }
+  } catch (error) {
+    return { ok: false, error }
+  }
 }
 
 export function BranchNameAiConfigDialog({
@@ -108,18 +121,17 @@ export function BranchNameAiConfigDialog({
       return
     }
     setPending(true)
-    try {
-      const status = await window.api.branchNameAi.saveConfig({ baseUrl, model, apiKey })
+    const result = await saveBranchNameAiConfig({ baseUrl, model, apiKey })
+    setPending(false)
+    if (result.ok) {
       setApiKey('')
-      onSaved(status)
+      onSaved(result.status)
       onOpenChange(false)
-    } catch (err) {
+    } else {
       toast.error(
-        readIpcErrorMessage(err) ??
+        readIpcErrorMessage(result.error) ??
           t('settings.branchNameAi.dialog.saveFailed', 'Could not save AI branch name settings')
       )
-    } finally {
-      setPending(false)
     }
   }
 
