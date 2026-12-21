@@ -2,7 +2,7 @@ name: Sync upstream
 
 on:
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -16,11 +16,12 @@ jobs:
   sync:
     if: github.repository == 'zriyox/orca'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 1
+          fetch-depth: 0
           filter: blob:none
           sparse-checkout: .github/workflows
 
@@ -31,8 +32,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git remote add upstream https://github.com/stablyai/orca.git
-          git fetch --filter=blob:none --depth=2000 origin +refs/heads/main:refs/remotes/origin/main
-          git fetch --filter=blob:none --depth=2000 upstream +refs/heads/main:refs/remotes/upstream/main
+          git fetch --filter=blob:none origin +refs/heads/main:refs/remotes/origin/main
+          git fetch --filter=blob:none upstream +refs/heads/main:refs/remotes/upstream/main
 
           if git merge-base --is-ancestor upstream/main origin/main; then
             echo 'Upstream is already merged.'
@@ -43,10 +44,48 @@ jobs:
             exit 1
           fi
 
-          if ! tree=$(git merge-tree --write-tree --no-messages origin/main upstream/main); then
+          base=$(git merge-base origin/main upstream/main)
+          freeze_workflows() {
+            local ref="$1"
+            local output="$2"
+            local index_file
+            index_file="$(mktemp)"
+            rm -f "$index_file"
+            export GIT_INDEX_FILE="$index_file"
+            git read-tree "$ref"
+            git rm -r --cached -f --quiet --ignore-unmatch -- .github/workflows
+            if git cat-file -e "$base:.github/workflows" 2>/dev/null; then
+              git read-tree --prefix=.github/workflows/ "$base:.github/workflows"
+            fi
+            git write-tree > "$output"
+            unset GIT_INDEX_FILE
+            rm -f "$index_file"
+          }
+
+          fork_tree_file="$(mktemp)"
+          upstream_tree_file="$(mktemp)"
+          freeze_workflows origin/main "$fork_tree_file"
+          freeze_workflows upstream/main "$upstream_tree_file"
+          fork_tree="$(<"$fork_tree_file")"
+          upstream_tree="$(<"$upstream_tree_file")"
+          rm -f "$fork_tree_file" "$upstream_tree_file"
+          fork_commit=$(git commit-tree "$fork_tree" -p origin/main -m 'Fork tree without workflow changes')
+          upstream_commit=$(git commit-tree "$upstream_tree" -p upstream/main -m 'Upstream tree without workflow changes')
+
+          if ! tree=$(git merge-tree --write-tree --no-messages "$fork_commit" "$upstream_commit"); then
             echo '::error::Upstream changes conflict with this fork; resolve manually. Nothing was pushed.'
             exit 1
           fi
+
+          index_file="$(mktemp)"
+          rm -f "$index_file"
+          export GIT_INDEX_FILE="$index_file"
+          git read-tree "$tree"
+          git rm -r --cached -f --quiet --ignore-unmatch -- .github/workflows
+          git restore --source=origin/main --staged -- .github/workflows
+          tree="$(git write-tree)"
+          unset GIT_INDEX_FILE
+          rm -f "$index_file"
 
           commit=$(git commit-tree "$tree" -p origin/main -p upstream/main -m 'Merge upstream main')
           git push origin "${commit}:refs/heads/main"
